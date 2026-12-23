@@ -1649,22 +1649,42 @@
 
     const radioSelector =
       'input[type="radio"], [role="radio"], [class*="radio-option"], [data-testid*="radio"]';
-    const controls = choiceEls
+    const radioElements = Array.from(new Set([
+      ...choiceEls,
+      ...root.querySelectorAll(`${radioSelector}, label`)
+    ]));
+    const controls = radioElements
       .filter((el) =>
         el.matches(radioSelector) ||
         Boolean(el.querySelector('input[type="radio"], [role="radio"]'))
       )
       .map((el) => {
-        const rect = el.getBoundingClientRect();
+        const semanticControl = el.matches('input[type="radio"], [role="radio"]')
+          ? el
+          : el.querySelector('input[type="radio"], [role="radio"]') || el;
+        if (
+          semanticControl !== el &&
+          el.querySelectorAll('input[type="radio"], [role="radio"]').length > 1
+        ) {
+          return null;
+        }
+        const visualControl = semanticControl.matches('input[type="radio"]')
+          ? semanticControl.closest("label") || (semanticControl === el ? el.parentElement : el)
+          : semanticControl;
+        const rect = visualControl?.getBoundingClientRect() || semanticControl.getBoundingClientRect();
         return {
-          el,
+          el: semanticControl,
           rect,
           x: rect.left + rect.width / 2,
           y: rect.top + rect.height / 2,
-          priority: el.matches('input[type="radio"], [role="radio"]') ? 0 : 1
+          priority: semanticControl === el ? 0 : 1
         };
       })
-      .filter((item) => item.rect.width > 0 && item.rect.height > 0);
+      .filter((item) =>
+        item &&
+        item.rect.width > 0 &&
+        item.rect.height > 0
+      );
 
     const rows = [];
     for (const control of controls) {
@@ -3301,8 +3321,20 @@ Trả về duy nhất JSON hợp lệ, không markdown. type phải là một tr
       root,
       choiceEls
     );
+    const comparisonTarget = getNumberComparisonTarget(questionText);
+    const isPerRowComparison =
+      comparisonTarget &&
+      /moi so|each number|each of these/.test(
+        normalizeDropdownText(questionText)
+      );
     if (numberComparison?.error) {
       state.lastStatusMsg = numberComparison.error;
+      updateUI();
+      return false;
+    }
+    if (isPerRowComparison && !numberComparison?.answers?.length) {
+      state.lastStatusMsg =
+        `Đã nhận diện bảng so sánh với ${comparisonTarget.value}, nhưng chưa đọc đủ số và ô chọn của từng hàng; QuizPeek dừng để tránh chọn sai.`;
       updateUI();
       return false;
     }
