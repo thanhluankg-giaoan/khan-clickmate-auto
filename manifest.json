@@ -1,0 +1,37 @@
+z$secureToken = Read-Host "GitHub token" -AsSecureString
+$ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureToken)
+try {
+  $env:GH_TOKEN = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)
+  npm.cmd run publish:win
+} finally {
+  Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue
+  [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)
+  $secureToken.Dispose()
+}git push -u origin main{
+  "manifest_version": 3,
+  "name": "Khan Academy ClickMate Auto + QuizPeek",
+  "version": "2.0.17",
+  "description": "Tự động quét và giải câu hỏi Khan Academy bằng QuizPeek, nhận dạng nội dung và nhập câu trả lời phù hợp.",
+  "permissions": [
+    "storage",
+    "tabs",
+    "cookies",
+    "scripting",
+    "debugger"
+  ],
+  "host_permissions": [
+    "*://*.khanacademy.org/*",
+    "https://generativelanguage.googleapis.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.khanacademy.org/*"],
+      "js": ["content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

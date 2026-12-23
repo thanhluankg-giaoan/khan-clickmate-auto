@@ -1,0 +1,117 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Install desktop dependencies",
+			"type": "shell",
+			"command": "npm.cmd install",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Launch Khan ClickMate desktop app",
+			"type": "shell",
+			"command": "npm.cmd start",
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Install Windows packaging dependencies",
+			"type": "shell",
+			"command": "npm.cmd install --foreground-scripts",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build Windows installer EXE",
+			"type": "shell",
+			"command": "npm.cmd run build:win",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Rebuild installer with cookie consent handling",
+			"type": "shell",
+			"command": "npm.cmd run build:win",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Validate and rebuild Khan ClickMate",
+			"type": "shell",
+			"command": "node --check content.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm.cmd run build:win",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build Khan ClickMate 1.0.1 installer",
+			"type": "shell",
+			"command": "npm.cmd install --package-lock-only; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check content.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm.cmd run build:win",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build Vietnamese interface installer",
+			"type": "shell",
+			"command": "npm.cmd install --package-lock-only; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check content.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check main.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm.cmd run build:win",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build account resume and timer installer",
+			"type": "shell",
+			"command": "npm.cmd install --package-lock-only; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check content.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm.cmd run build:win",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build Finish-button and Vietnamese locale installer",
+			"type": "shell",
+			"command": "npm.cmd install --package-lock-only; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check content.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check main.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm.cmd run build:win",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build compact panel and reset installer",
+			"type": "shell",
+			"command": "npm.cmd install --package-lock-only; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check content.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm.cmd run build:win",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build broader multiple-choice support",
+			"type": "shell",
+			"command": "npm.cmd install --package-lock-only; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check content.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm.cmd run build:win",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build QuizPeek answer matching installer",
+			"type": "shell",
+			"command": "npm.cmd install --package-lock-only; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check content.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm.cmd run build:win",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build elementary math guidance installer",
+			"type": "shell",
+			"command": "npm.cmd install --package-lock-only; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check content.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm.cmd run build:win",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build trapezoid diagram scanning installer",
+			"type": "shell",
+			"command": "npm.cmd install --package-lock-only; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check content.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm.cmd run build:win",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build trapezoid method installer",
+			"type": "shell",
+			"command": "npm.cmd install --package-lock-only; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check content.js; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm.cmd run build:win",
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

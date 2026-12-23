@@ -1,0 +1,60 @@
+{
+  "name": "khan-clickmate-desktop",
+  "version": "1.0.52",
+  "private": true,
+  "description": "Ứng dụng desktop cho Khan Academy ClickMate",
+  "productName": "Khan ClickMate",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis --x64",
+    "publish:win": "electron-builder --win nsis --x64 --publish always"
+  },
+  "build": {
+    "appId": "vn.khanacademy.clickmate",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "content.js",
+      "styles.css",
+      "sidebar.html",
+      "sidebar.js",
+      "assets/app.ico",
+      "package.json"
+    ],
+    "win": {
+      "icon": "assets/app.ico",
+      "target": "nsis",
+      "artifactName": "Khan-ClickMate-Setup-${version}-x64.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "assets/app.ico",
+      "uninstallerIcon": "assets/app.ico",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Khan ClickMate"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "thanhluankg-giaoan",
+      "repo": "khan-clickmate-auto",
+      "releaseType": "release"
+    }
+  },
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  },
+  "allowScripts": {
+    "electron@34.5.8": true
+  }
+}

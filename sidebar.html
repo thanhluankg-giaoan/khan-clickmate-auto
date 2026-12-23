@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Khan ClickMate</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body { color: #202124; background: #fff; font: 13px "Segoe UI", Roboto, Arial, sans-serif; }
+    #ka-clickmate-panel { display: flex; flex-direction: column; width: 100%; height: 100%; }
+    .ka-header { display: flex; flex: 0 0 44px; align-items: center; justify-content: space-between; padding: 8px 12px; color: #fff; background: #1865f2; font-weight: 600; }
+    .ka-header button { border: 0; color: #fff; background: transparent; cursor: pointer; font-size: 19px; font-weight: 700; }
+    .ka-body { flex: 1 1 auto; min-height: 0; padding: 12px; overflow-y: auto; }
+    .ka-group { margin-bottom: 12px; }
+    .ka-group label { display: block; margin-bottom: 5px; color: #3c4043; font-size: 13px; font-weight: 600; }
+    .ka-input, .ka-textarea { width: 100%; padding: 8px; border: 1px solid #dadce0; border-radius: 6px; font: inherit; }
+    .ka-textarea { min-height: 58px; resize: vertical; font-family: monospace; }
+    .ka-row { display: flex; gap: 6px; margin-bottom: 10px; }
+    .ka-row > div { flex: 1; min-width: 0; }
+    .ka-btn { flex: 1; padding: 8px; border: 0; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .ka-btn:disabled { cursor: wait; opacity: .6; }
+    .ka-btn-primary { color: #fff; background: #1865f2; }
+    .ka-btn-danger { color: #fff; background: #d93025; }
+    .ka-btn-secondary { color: #3c4043; background: #f1f3f4; }
+    .ka-status-box { max-height: 84px; margin-top: 6px; padding: 8px; overflow-y: auto; border-left: 4px solid #1865f2; border-radius: 4px; background: #f8f9fa; line-height: 1.4; }
+    body.collapsed #ka-panel-body, body.collapsed #ka-sidebar-title { display: none; }
+    body.collapsed .ka-header { justify-content: center; padding: 8px 4px; }
+    body.collapsed .ka-header button { padding: 0; }
+  </style>
+</head>
+<body>
+  <div id="ka-clickmate-panel">
+    <header class="ka-header">
+      <span id="ka-sidebar-title">⚡ Khan ClickMate + QuizPeek</span>
+      <button id="ka-toggle-min" type="button" title="Thu gọn thanh ClickMate" aria-label="Thu gọn thanh ClickMate">—</button>
+    </header>
+    <main class="ka-body" id="ka-panel-body">
+      <div class="ka-group">
+        <label for="ka-quizpeek-keys">Google AI Studio API keys cho QuizPeek (mỗi dòng 1 key):</label>
+        <textarea id="ka-quizpeek-keys" class="ka-textarea" placeholder="Nhập API key Google AI Studio"></textarea>
+      </div>
+      <div class="ka-group">
+        <button id="ka-test-quizpeek" type="button" class="ka-btn ka-btn-primary">Kiểm tra kết nối AI</button>
+      </div>
+      <div class="ka-group">
+        <label for="ka-pinned-url">1. Link bài tập đã ghim:</label>
+        <div class="ka-row">
+          <input type="text" id="ka-pinned-url" class="ka-input" placeholder="Dán link bài tập hoặc bấm Ghim...">
+          <button id="ka-pin-current" type="button" class="ka-btn ka-btn-secondary" style="flex:0 0 65px;">Ghim</button>
+        </div>
+      </div>
+      <div class="ka-group">
+        <label for="ka-accounts-input">2. Tài khoản (user|pass mỗi dòng):</label>
+        <textarea id="ka-accounts-input" class="ka-textarea" placeholder="hocsinh01|matkhau123&#10;hocsinh02|matkhau123"></textarea>
+      </div>
+      <div class="ka-row">
+        <div>
+          <label for="ka-wait-sec">Giây/câu:</label>
+          <input type="number" id="ka-wait-sec" class="ka-input" value="5" min="1">
+        </div>
+        <div>
+          <label for="ka-start-idx">Bắt đầu từ STT:</label>
+          <input type="number" id="ka-start-idx" class="ka-input" value="1" min="1">
+        </div>
+      </div>
+      <div class="ka-row">
+        <button id="ka-btn-start" type="button" class="ka-btn ka-btn-primary">▶ Bắt đầu chạy</button>
+        <button id="ka-btn-stop" type="button" class="ka-btn ka-btn-danger" hidden>⏹ Dừng lại</button>
+        <button id="ka-btn-reset" type="button" class="ka-btn ka-btn-secondary" style="flex:0 0 86px;">↺ Về số 1</button>
+      </div>
+      <div class="ka-status-box" id="ka-status-display" role="status" aria-live="polite">
+        Trạng thái: <b>Đang tải Khan Academy...</b>
+      </div>
+    </main>
+  </div>
+  <script src="sidebar.js"></script>
+</body>
+</html>
