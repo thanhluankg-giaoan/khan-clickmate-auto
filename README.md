@@ -21,11 +21,11 @@ Giao diện Khan Academy mặc định được thu phóng còn 80% để hiển
 
 ## Tạo bộ cài EXE
 
-Chạy `npm install`, sau đó `npm run build:win`. Bộ cài Windows 64-bit sẽ được tạo trong thư mục `release` với tên dạng `Khan-ClickMate-Setup-1.0.53-x64.exe`. Biểu tượng ứng dụng, shortcut và bộ cài dùng hình `assets/app.ico`.
+Chạy `npm install`, sau đó `npm run build:win`. Bộ cài Windows 64-bit sẽ được tạo trong thư mục `release` với tên dạng `Khan-ClickMate-Setup-1.0.57-x64.exe`. Biểu tượng ứng dụng, shortcut và bộ cài dùng hình `assets/app.ico`.
 
 ## Cập nhật ứng dụng
 
-Ứng dụng kiểm tra GitHub Releases khi khởi động và định kỳ mỗi 6 giờ, tự tải phiên bản mới rồi hỏi người dùng khởi động lại để cài đặt. Phiên bản 1.0.53 cải thiện nhận diện bảng so sánh số theo từng hàng và tránh chọn đáp án một phần nếu chưa đọc đủ dữ liệu. Các bản phát hành sau khi cài 1.0.52 sẽ cập nhật trực tiếp lên bản đang cài, không cần gỡ ứng dụng. Bản 1.0.51 chưa có trình cập nhật, vì vậy cần cài 1.0.52 một lần từ bộ cài phát hành đầu tiên.
+Ứng dụng kiểm tra GitHub Releases khi khởi động và định kỳ mỗi 6 giờ, tự tải phiên bản mới rồi hỏi người dùng khởi động lại để cài đặt. Phiên bản 1.0.57 nhận diện bảng so sánh theo radio/checkbox có ngữ nghĩa hoặc theo các vòng tròn lựa chọn hiển thị; khi chưa xác nhận được thao tác, QuizPeek dừng thay vì báo hoàn tất sai. Các bản phát hành sau khi cài 1.0.52 sẽ cập nhật trực tiếp lên bản đang cài, không cần gỡ ứng dụng. Bản 1.0.51 chưa có trình cập nhật, vì vậy cần cài 1.0.52 một lần từ bộ cài phát hành đầu tiên.
 
 Mỗi lần phát hành, tăng `version` trong `package.json`, sau đó chạy `npm run publish:win` với biến môi trường `GH_TOKEN` chứa token GitHub có quyền ghi vào repository này. Electron Builder sẽ tạo và tải installer cùng metadata cần cho updater lên GitHub Release. Không lưu token trong mã nguồn. Chỉ phát hành installer và metadata cập nhật; tài khoản, API key và dữ liệu cá nhân vẫn được lưu riêng trên từng máy.
 

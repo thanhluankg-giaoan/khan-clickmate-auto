@@ -1647,28 +1647,31 @@
     const target = getNumberComparisonTarget(questionText);
     if (!target) return null;
 
+    const searchRoot = root.ownerDocument || document;
     const radioSelector =
-      'input[type="radio"], [role="radio"], [class*="radio-option"], [data-testid*="radio"]';
+      'input[type="radio"], input[type="checkbox"], [role="radio"], [role="checkbox"], [aria-checked], button[aria-pressed], [class*="radio" i], [class*="checkbox" i], [data-testid*="radio" i]';
+    const semanticSelector =
+      'input[type="radio"], input[type="checkbox"], [role="radio"], [role="checkbox"]';
     const radioElements = Array.from(new Set([
       ...choiceEls,
-      ...root.querySelectorAll(`${radioSelector}, label`)
+      ...searchRoot.querySelectorAll(`${radioSelector}, label`)
     ]));
-    const controls = radioElements
+    let controls = radioElements
       .filter((el) =>
         el.matches(radioSelector) ||
-        Boolean(el.querySelector('input[type="radio"], [role="radio"]'))
+        Boolean(el.querySelector(semanticSelector))
       )
       .map((el) => {
-        const semanticControl = el.matches('input[type="radio"], [role="radio"]')
+        const semanticControl = el.matches(semanticSelector)
           ? el
-          : el.querySelector('input[type="radio"], [role="radio"]') || el;
+          : el.querySelector(semanticSelector) || el;
         if (
           semanticControl !== el &&
-          el.querySelectorAll('input[type="radio"], [role="radio"]').length > 1
+          el.querySelectorAll(semanticSelector).length > 1
         ) {
           return null;
         }
-        const visualControl = semanticControl.matches('input[type="radio"]')
+        const visualControl = semanticControl.matches('input[type="radio"], input[type="checkbox"]')
           ? semanticControl.closest("label") || (semanticControl === el ? el.parentElement : el)
           : semanticControl;
         const rect = visualControl?.getBoundingClientRect() || semanticControl.getBoundingClientRect();
@@ -1685,6 +1688,61 @@
         item.rect.width > 0 &&
         item.rect.height > 0
       );
+    let visualFallbackCount = 0;
+    if (controls.length < 4) {
+      const visualCandidates = Array.from(searchRoot.querySelectorAll("svg circle, *"));
+      for (const el of visualCandidates) {
+        const isSvgCircle = el.tagName?.toLowerCase() === "circle";
+        if (el.offsetParent === null && !isSvgCircle) continue;
+        const rect = el.getBoundingClientRect();
+        const size = Math.min(rect.width, rect.height);
+        if (
+          size < 12 ||
+          size > 56 ||
+          Math.abs(rect.width - rect.height) > 5
+        ) {
+          continue;
+        }
+
+        const style = window.getComputedStyle(el);
+        const radius = Number.parseFloat(style.borderTopLeftRadius || style.borderRadius);
+        const isRound =
+          isSvgCircle ||
+          (String(style.borderTopLeftRadius || style.borderRadius).includes("%") &&
+            radius >= 40) ||
+          (Number.isFinite(radius) && radius >= size * 0.4);
+        const hasOutline =
+          Number.parseFloat(style.borderTopWidth) > 0 &&
+          style.borderTopStyle !== "none" &&
+          style.borderTopColor !== "transparent";
+        const hasSvgStroke = isSvgCircle && style.stroke && style.stroke !== "none";
+        if (!isRound || (!hasOutline && !hasSvgStroke)) continue;
+
+        let clickTarget = el;
+        let ancestor = el.parentElement;
+        for (let depth = 0; ancestor && ancestor !== searchRoot && depth < 4; depth += 1) {
+          const ancestorStyle = window.getComputedStyle(ancestor);
+          if (
+            ancestor.matches("button, label, [role], [tabindex], [aria-checked], [aria-pressed]") ||
+            ancestorStyle.cursor === "pointer"
+          ) {
+            clickTarget = ancestor;
+            break;
+          }
+          ancestor = ancestor.parentElement;
+        }
+
+        controls.push({
+          el: clickTarget,
+          rect,
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2,
+          priority: 2,
+          visualOnly: true
+        });
+        visualFallbackCount += 1;
+      }
+    }
 
     const rows = [];
     for (const control of controls) {
@@ -1709,12 +1767,19 @@
       }))
       .filter((row) => row.controls.length === 2)
       .sort((left, right) => left.y - right.y);
-    if (matrixRows.length < 2) return null;
+    if (matrixRows.length < 2) {
+      return {
+        error:
+          `Không dựng được bảng: ${radioElements.length} ứng viên, ${controls.length} ô chọn có tọa độ, ` +
+          `${rows.length} hàng (${rows.map((row) => row.controls.length).join(", ") || "không có"} ô/hàng); ` +
+          `${visualFallbackCount} ô được nhận diện bằng hình dạng.`
+      };
+    }
 
     const firstRowY = matrixRows[0].y;
     const optionCenters = matrixRows[0].controls.map((control) => control.x);
     const headerPositions = { less: [], greater: [] };
-    const textElements = Array.from(root.querySelectorAll(
+    const textElements = Array.from(searchRoot.querySelectorAll(
       "span, div, p, td, th, li, text, [role='cell'], [role='columnheader']"
     ));
 
@@ -1745,7 +1810,7 @@
       if (detectedLessIndex !== detectedGreaterIndex) lessColumnIndex = detectedLessIndex;
     }
 
-    const numberElements = Array.from(root.querySelectorAll(
+    const numberElements = Array.from(searchRoot.querySelectorAll(
       "span, div, p, td, th, li, text, [role='cell'], [role='rowheader']"
     ));
     const numberPattern = /^[+\-−]?\d+(?:[.,]\d+)?$/;
@@ -1773,7 +1838,13 @@
         .sort((left, right) =>
           left.verticalDistance - right.verticalDistance || right.right - left.right
         );
-      if (labels.length === 0) return null;
+      if (labels.length === 0) {
+        return {
+          error:
+            `Đọc được ${matrixRows.length} hàng và ${controls.length} ô chọn, ` +
+            `nhưng không tìm thấy nhãn số gần hàng ${answers.length + 1}.`
+        };
+      }
 
       const rowValue = labels[0].value;
       if (rowValue === target.value) {
@@ -1787,7 +1858,9 @@
       answers.push({
         value: rowValue,
         relation,
-        control: row.controls[columnIndex].el
+        control: row.controls[columnIndex].el,
+        visualOnly: Boolean(row.controls[columnIndex].visualOnly),
+        visualSignature: getChoiceVisualSignature(row.controls[columnIndex].el)
       });
     }
 
@@ -2169,10 +2242,41 @@ Trả về duy nhất JSON hợp lệ, không markdown. type phải là một tr
     if (control.matches('input[type="radio"], input[type="checkbox"]')) {
       return control.checked;
     }
+    const className =
+      typeof control.className === "string"
+        ? control.className
+        : control.className?.baseVal || "";
     return (
       control.getAttribute("aria-checked") === "true" ||
-      control.getAttribute("aria-pressed") === "true"
+      control.getAttribute("aria-pressed") === "true" ||
+      control.getAttribute("aria-selected") === "true" ||
+      /(?:^|[\s_-])(selected|checked)(?:$|[\s_-])/i.test(className)
     );
+  }
+
+  function getChoiceVisualSignature(choiceEl) {
+    const elements = [
+      choiceEl,
+      ...Array.from(choiceEl.querySelectorAll("*")).slice(0, 12)
+    ];
+    return elements.map((el) => {
+      const style = window.getComputedStyle(el);
+      const className =
+        typeof el.className === "string"
+          ? el.className
+          : el.className?.baseVal || "";
+      return [
+        el.tagName,
+        className,
+        el.getAttribute("aria-checked"),
+        el.getAttribute("aria-pressed"),
+        style.backgroundColor,
+        style.borderColor,
+        style.fill,
+        style.stroke,
+        style.boxShadow
+      ].join(":");
+    }).join("|");
   }
 
   function normalizeDropdownText(value) {
@@ -3355,7 +3459,11 @@ Trả về duy nhất JSON hợp lệ, không markdown. type phải là một tr
                 control;
           target.click();
           await sleep(150);
-          if (!isChoiceSelected(control)) {
+          const selectionConfirmed =
+            isChoiceSelected(control) ||
+            (answer.visualOnly &&
+              answer.visualSignature !== getChoiceVisualSignature(control));
+          if (!selectionConfirmed) {
             state.lastStatusMsg =
               `QuizPeek đã xác định số ${answer.value} nhưng chưa chọn được ô trong bảng.`;
             updateUI();
